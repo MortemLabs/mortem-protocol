@@ -81,7 +81,10 @@ export function eventHeadline(event: SignedEvent): string {
   }
 
   if (event.type === "solana_tx") {
-    const instructions = readStringArray(payload, "instructionNames")
+    // instructionNames fall back to full program ids, so shorten long base58 entries
+    const instructions = readStringArray(payload, "instructionNames").map(
+      (name) => truncateHash(name) ?? name,
+    )
     const status = readString(payload, "confirmationStatus")
     const label =
       instructions.length > 0
