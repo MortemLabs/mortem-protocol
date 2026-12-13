@@ -7,6 +7,7 @@ import { wrapOllamaClient } from "./instrument/ollama.js"
 import { wrapOpenAIClient } from "./instrument/openai.js"
 import { wrapSolanaConnection } from "./instrument/solana.js"
 import { wrapVercelAILanguageModel, wrapVercelAITools } from "./instrument/vercel-ai.js"
+import { PolicyEngine } from "./policy.js"
 import { Session } from "./session.js"
 import type {
   Connection,
@@ -44,6 +45,7 @@ interface ResolvedMortemConfig {
 
 export class Mortem {
   private readonly config: ResolvedMortemConfig
+  private readonly policy: PolicyEngine | undefined
   private readonly buffer: MortemBuffer
 
   constructor(config: MortemConfig) {
@@ -59,6 +61,7 @@ export class Mortem {
       maxBufferBytes: config.maxBufferBytes ?? DEFAULT_MAX_BUFFER_BYTES,
       verifyToken: config.verifyToken,
     }
+    this.policy = config.policy === undefined ? undefined : new PolicyEngine(config.policy)
     this.buffer = new MortemBuffer({
       agentId: this.config.agentId,
       apiKey: this.config.apiKey,
@@ -128,7 +131,7 @@ export class Mortem {
   }
 
   wrapConnection<T extends Connection>(conn: T): T {
-    return wrapSolanaConnection(conn)
+    return wrapSolanaConnection(conn, this.policy)
   }
 
   async flush(): Promise<void> {

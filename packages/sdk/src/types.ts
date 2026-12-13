@@ -8,6 +8,7 @@ import type {
   TraceEvent,
   TraceStatus,
 } from "@mortemlabs/shared"
+import type { Policy } from "./policy.js"
 
 export interface MortemLogger {
   warn(message: string, context?: Record<string, unknown> | undefined): void
@@ -15,6 +16,8 @@ export interface MortemLogger {
 
 export interface MortemConfig {
   apiKey: string
+  /** Risk controls and program allow/deny lists enforced by `wrapConnection`. */
+  policy?: Policy | undefined
   ingestUrl?: string | undefined
   agentId?: string | undefined
   verifyToken?: string | undefined

@@ -9,6 +9,7 @@ export { wrapSolanaConnection } from "./instrument/solana.js"
 export { fetchJupiterQuote } from "./market/jupiter.js"
 export { fetchPythPrices } from "./market/pyth.js"
 export { estimateLLMCostUsd, getModelPricing } from "./pricing.js"
+export { type Policy, PolicyViolationError, type PolicyRule } from "./policy.js"
 export { Session } from "./session.js"
 export type {
   BeginEventOptions,

@@ -2,6 +2,8 @@
 // transaction signatures from send calls and starts best-effort confirmation polling in the background.
 import type { JsonValue, SolanaTxPayload } from "@mortemlabs/shared"
 import { getActiveSession } from "../context.js"
+import { type PolicyEngine, PolicyViolationError } from "../policy.js"
+import { type TxInfo, inspectTransaction } from "../tx-inspect.js"
 
 type MutableRecord = Record<PropertyKey, unknown>
 type UnknownFunction = (...args: unknown[]) => unknown
@@ -78,39 +80,23 @@ const getCluster = (rpcUrl: string | undefined): SolanaTxPayload["cluster"] => {
   return "devnet"
 }
 
-const getInstructionNames = (transaction: unknown): string[] => {
-  if (!isRecord(transaction)) {
-    return []
-  }
-
-  const instructions = transaction.instructions
-
-  if (!Array.isArray(instructions)) {
-    return []
-  }
-
-  return instructions.map((instruction, index) => {
-    const record = isRecord(instruction) ? instruction : {}
-    return (
-      stringFromRecord(record, "name") ??
-      stringFromRecord(record, "programId") ??
-      `instruction_${index}`
-    )
-  })
+const OPAQUE: TxInfo = {
+  accountKeys: [],
+  decoded: false,
+  instructionNames: [],
+  lamports: 0n,
+  programIds: [],
 }
 
-const buildPayload = (
-  connection: MutableRecord,
-  methodName: string,
-  args: readonly unknown[],
-): SolanaTxPayload => {
+const buildPayload = (connection: MutableRecord, info: TxInfo): SolanaTxPayload => {
   const rpcUrl = getRpcUrl(connection)
 
   return {
-    accountKeys: [],
+    accountKeys: info.accountKeys,
     cluster: getCluster(rpcUrl),
-    instructionNames: methodName === "sendTransaction" ? getInstructionNames(args[0]) : [],
-    programIds: [],
+    instructionNames: info.instructionNames,
+    lamports: info.lamports > 0n ? info.lamports.toString() : undefined,
+    programIds: info.programIds,
     rpcUrl,
   }
 }
@@ -163,7 +149,10 @@ const pollConfirmation = async (
   return undefined
 }
 
-export const wrapSolanaConnection = <T extends object>(connection: T): T => {
+export const wrapSolanaConnection = <T extends object>(
+  connection: T,
+  policy?: PolicyEngine | undefined,
+): T => {
   if (!isRecord(connection) || connection[PROXIED] === true) {
     return connection
   }
@@ -184,13 +173,62 @@ export const wrapSolanaConnection = <T extends object>(connection: T): T => {
 
       return function patchedSolanaSend(this: unknown, ...args: unknown[]) {
         const session = getActiveSession()
+        const info = property === "sendTransaction" ? inspectTransaction(args[0]) : OPAQUE
+        const payload = buildPayload(connectionRecord, info)
+        let rollback = (): void => {}
 
-        if (session === undefined) {
-          return (value as UnknownFunction).apply(this, args)
+        if (policy !== undefined) {
+          try {
+            rollback = policy.check(info, session)
+          } catch (error) {
+            if (error instanceof PolicyViolationError) {
+              session
+                ?.beginEvent("custom", {
+                  name: "policy_violation",
+                  data: {
+                    rule: error.rule,
+                    ...(toJsonValue(payload) as Record<string, JsonValue>),
+                  },
+                })
+                .fail(error)
+            }
+            // send methods are async on a real Connection, so reject rather than throw
+            return Promise.reject(error)
+          }
         }
 
-        const payload = buildPayload(connectionRecord, property, args)
+        if (session === undefined) {
+          try {
+            const result = (value as UnknownFunction).apply(this, args)
+            if (result instanceof Promise) {
+              result.catch(rollback)
+            }
+            return result
+          } catch (error) {
+            rollback()
+            throw error
+          }
+        }
+
         const event = session.beginEvent("solana_tx", toJsonValue(payload))
+
+        const succeed = (result: unknown): void => {
+          const signature = typeof result === "string" ? result : undefined
+          event.complete({ payload: toJsonValue({ ...payload, signature }) })
+
+          if (signature !== undefined) {
+            void pollConfirmation(connectionRecord, signature).then((confirmationStatus) => {
+              if (confirmationStatus !== undefined) {
+                session
+                  .beginEvent("custom", {
+                    name: "tx_confirmation",
+                    data: { confirmationStatus, signature },
+                  })
+                  .complete()
+              }
+            })
+          }
+        }
 
         try {
           const result = (value as UnknownFunction).apply(this, args)
@@ -198,40 +236,20 @@ export const wrapSolanaConnection = <T extends object>(connection: T): T => {
           if (result instanceof Promise) {
             return result
               .then((signature) => {
-                const signatureString = typeof signature === "string" ? signature : undefined
-                event.complete({
-                  payload: toJsonValue({
-                    ...payload,
-                    signature: signatureString,
-                  }),
-                })
-
-                if (signatureString !== undefined) {
-                  void pollConfirmation(connectionRecord, signatureString)
-                }
-
+                succeed(signature)
                 return signature
               })
               .catch((error: unknown) => {
+                rollback()
                 event.fail(error)
                 throw error
               })
           }
 
-          const signatureString = typeof result === "string" ? result : undefined
-          event.complete({
-            payload: toJsonValue({
-              ...payload,
-              signature: signatureString,
-            }),
-          })
-
-          if (signatureString !== undefined) {
-            void pollConfirmation(connectionRecord, signatureString)
-          }
-
+          succeed(result)
           return result
         } catch (error) {
+          rollback()
           event.fail(error)
           throw error
         }
