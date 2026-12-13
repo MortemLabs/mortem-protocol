@@ -25,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600"],
 })
 
-const siteUrl = process.env.NEXT_PUBLIC_MORTEM_SITE_URL ?? "https://mortem.dev"
+const siteUrl = process.env.NEXT_PUBLIC_MORTEM_SITE_URL ?? "https://mortemlabs.com"
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
