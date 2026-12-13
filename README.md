@@ -51,9 +51,9 @@ Progress is tracked in [GitHub issues](https://github.com/MortemLabs/mortem-prot
 **Agent infrastructure**
 
 - [ ] One-click agent deployment, starting with Hummingbot ([#4](https://github.com/MortemLabs/mortem-protocol/issues/4))
-- [ ] Transaction monitoring ([#1](https://github.com/MortemLabs/mortem-protocol/issues/1))
-- [ ] Risk controls ([#2](https://github.com/MortemLabs/mortem-protocol/issues/2))
-- [ ] Policy enforcement ([#3](https://github.com/MortemLabs/mortem-protocol/issues/3))
+- [ ] Transaction monitoring, SDK side built ([#1](https://github.com/MortemLabs/mortem-protocol/issues/1))
+- [ ] Risk controls, SDK side built ([#2](https://github.com/MortemLabs/mortem-protocol/issues/2))
+- [ ] Policy enforcement, SDK side built ([#3](https://github.com/MortemLabs/mortem-protocol/issues/3))
 
 ## Repository Structure
 
