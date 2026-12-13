@@ -17,7 +17,7 @@ import type {
   SessionOptions,
 } from "./types.js"
 
-const DEFAULT_INGEST_URL = "https://ingest.mortem.dev"
+const DEFAULT_INGEST_URL = "https://ingest.mortemlabs.com"
 const DEFAULT_FLUSH_INTERVAL_MS = 250
 const DEFAULT_MAX_BUFFER_BYTES = 100 * 1024
 

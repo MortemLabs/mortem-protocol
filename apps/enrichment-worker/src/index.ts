@@ -132,7 +132,15 @@ server.post("/webhook/helius", async (request, reply) => {
     return reply.code(401).send({ error: "Invalid webhook signature" })
   }
 
-  const parsed = WebhookPayloadSchema.safeParse(JSON.parse(body.toString("utf8")) as unknown)
+  let json: unknown
+
+  try {
+    json = JSON.parse(body.toString("utf8"))
+  } catch {
+    return reply.code(400).send({ error: "Invalid JSON body" })
+  }
+
+  const parsed = WebhookPayloadSchema.safeParse(json)
 
   if (!parsed.success) {
     return reply.code(400).send({ error: "Invalid webhook payload" })
