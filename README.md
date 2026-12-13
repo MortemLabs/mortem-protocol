@@ -443,6 +443,36 @@ const model = mortem.wrapLanguageModel(vercelAiModel)
 const connection = mortem.wrapConnection(solanaConnection)
 ```
 
+### Risk controls and policies
+
+Pass a `policy` to `Mortem` and every transaction sent through `wrapConnection` is checked
+**before** it is sent. A violation rejects with `PolicyViolationError` and is recorded in the trace
+as a failed `policy_violation` event.
+
+```ts
+const mortem = new Mortem({
+  apiKey: process.env.MORTEM_API_KEY ?? "",
+  policy: {
+    allowedPrograms: [JUPITER_PROGRAM_ID, SYSTEM_PROGRAM_ID],
+    blockedPrograms: [],
+    maxLamportsPerTx: 1_000_000_000, // 1 SOL
+    maxLamportsPerSession: 5_000_000_000,
+    maxTxPerSession: 20,
+    maxTxPerMinute: 10,
+  },
+})
+const connection = mortem.wrapConnection(solanaConnection)
+```
+
+Limits:
+
+- Program and amount rules need an inspectable transaction. Pass `Transaction` or
+  `VersionedTransaction` objects to `sendTransaction`; with program or lamport rules set,
+  `sendRawTransaction` is rejected as `unverifiable_tx`.
+- Lamport limits count System Program transfers only. SPL token and swap amounts are not decoded.
+- Policies live in code today. Dashboard-managed policies are tracked in
+  [#3](https://github.com/MortemLabs/mortem-protocol/issues/3).
+
 Typical Vercel AI SDK integration:
 
 ```ts
