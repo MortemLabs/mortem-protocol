@@ -112,12 +112,7 @@ function PreviewTraceList({
 
   if (visible.length === 0) {
     return (
-      <TraceEmpty
-        agentId={agentId}
-        status={status}
-        tag={tag}
-        onClearFilters={onClearFilters}
-      />
+      <TraceEmpty agentId={agentId} status={status} tag={tag} onClearFilters={onClearFilters} />
     )
   }
 
@@ -244,11 +239,8 @@ function TraceListFrame({
               Trace history
             </h1>
           </div>
-          <div
-            className="flex flex-wrap gap-2"
-            role="group"
-            aria-label="Trace status filters"
-          >
+          {/* biome-ignore lint/a11y/useSemanticElements: fieldset brings default border/min-width styling */}
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Trace status filters">
             {(["all", "running", "completed", "errored", "timeout"] as const).map((item) => (
               <button
                 key={item}
@@ -267,6 +259,7 @@ function TraceListFrame({
         {tags.length === 0 ? null : (
           <div
             className="flex flex-wrap items-center gap-2 border-b border-line p-4"
+            // biome-ignore lint/a11y/useSemanticElements: fieldset brings default border/min-width styling
             role="group"
             aria-label="Trace tag filters"
           >
@@ -324,13 +317,10 @@ function TraceListFrame({
 
         {hasMore ? (
           <div className="border-t border-line p-4">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={loadingMore}
-              onClick={onLoadMore}
-            >
-              {loadingMore ? <RefreshCcw className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+            <Button type="button" variant="outline" disabled={loadingMore} onClick={onLoadMore}>
+              {loadingMore ? (
+                <RefreshCcw className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : null}
               Load older traces
             </Button>
           </div>
@@ -378,10 +368,7 @@ function TraceEmpty({
 
 function TraceListSkeleton({ agentId }: Readonly<{ agentId: string }>) {
   return (
-    <div
-      className="mx-auto max-w-7xl px-4 py-8 md:px-6 lg:px-8"
-      aria-busy="true"
-    >
+    <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 lg:px-8" aria-busy="true">
       <div>
         <section className="border border-line bg-ink-2 p-5">
           <div className="flex items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-fg-muted">

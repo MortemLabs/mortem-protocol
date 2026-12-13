@@ -4,6 +4,7 @@ import { CopyButton } from "@/components/mortem/copy-button"
 import {
   eventHeadline,
   eventSignature,
+  eventVariant,
   failureLabel,
   failureVariant,
   formatCost,
@@ -12,7 +13,6 @@ import {
   formatJson,
   statusVariant,
   truncateHash,
-  eventVariant,
 } from "@/components/mortem/trace-format"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"

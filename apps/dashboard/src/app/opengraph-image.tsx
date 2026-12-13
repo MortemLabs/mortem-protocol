@@ -28,7 +28,9 @@ export default function OpengraphImage() {
     >
       <div style={{ display: "flex", height: "10px", backgroundColor: signal }} />
       <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-        <div style={{ display: "flex", alignItems: "flex-end", fontSize: "120px", fontWeight: 800 }}>
+        <div
+          style={{ display: "flex", alignItems: "flex-end", fontSize: "120px", fontWeight: 800 }}
+        >
           Mortem
           <span style={{ color: signal }}>.</span>
         </div>

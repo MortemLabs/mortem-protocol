@@ -148,11 +148,7 @@ export default function LandingPage() {
               variant="outline"
               className="px-8 hover:border-signal hover:bg-ink hover:text-paper"
             >
-              <Link
-                href="https://cal.com/ifeelsam"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <Link href="https://cal.com/ifeelsam" target="_blank" rel="noopener noreferrer">
                 Book a demo
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -205,8 +201,8 @@ export default function LandingPage() {
           </h2>
           <p className="mx-auto mt-6 max-w-3xl text-base leading-7 text-muted-foreground md:text-lg">
             Standard logs don't tell you if the entry was bad because volatility spiked, liquidity
-            dried up, or the strategy signal was stale. You're flying blind between the decision
-            and the loss.
+            dried up, or the strategy signal was stale. You're flying blind between the decision and
+            the loss.
           </p>
         </section>
 
@@ -352,9 +348,7 @@ export default function LandingPage() {
             </nav>
           </div>
           <div className="mt-6 flex flex-col gap-2 border-t border-line pt-6 text-center md:flex-row md:items-center md:justify-between md:text-left">
-            <p className="case-meta text-fg-muted">
-              © {new Date().getFullYear()} Mortem Labs
-            </p>
+            <p className="case-meta text-fg-muted">© {new Date().getFullYear()} Mortem Labs</p>
             <p className="case-meta text-fg-muted">☩ Ship · Learn · Bury · Repeat ☩</p>
           </div>
         </footer>
@@ -421,9 +415,9 @@ function FeatureVisual({
     return (
       <div className="border border-line bg-ink p-5">
         <div className="border border-line bg-ink-2 p-4 font-mono text-xs leading-6 text-muted-foreground">
-          <p>// reject stale routes before execution</p>
+          <p>{"// reject stale routes before execution"}</p>
           <p>if (routeAgeMs &gt; MAX_ROUTE_AGE_MS) return refreshQuote()</p>
-          <p>// re-check spread before buy path</p>
+          <p>{"// re-check spread before buy path"}</p>
           <p>if (spreadBps &gt; maxSpreadBps) return skipTrade()</p>
         </div>
         <p className="mt-5 text-sm text-muted-foreground">{title}</p>

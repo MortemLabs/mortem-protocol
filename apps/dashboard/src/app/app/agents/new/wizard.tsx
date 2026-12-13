@@ -296,451 +296,431 @@ function WizardFrame({ mode }: Readonly<{ mode: "preview" | "private" }>) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 lg:px-8">
       <section className="grid gap-10 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <aside className="space-y-4">
-            <div>
-              <p className="eyebrow">Intake</p>
-              <h1 className="mt-2 font-display text-3xl leading-tight tracking-tight">
-                {resumeAgentId === null ? "File a new agent" : "Finish agent setup"}
-              </h1>
-            </div>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Create an API key, wire the SDK into your agent, and wait for the first trace plus the
-              verify token proof to confirm the connection.
-            </p>
-            {mode === "preview" ? (
-              <div className="border border-signal/60 bg-transparent p-4 text-sm text-signal dark:text-signal">
-                Preview mode is enabled because Privy is not configured. The wizard uses sample
-                credentials instead of creating a real agent.
-              </div>
-            ) : null}
-          </aside>
-
-          <div className="space-y-5">
-            <WizardStep
-              description="Used to identify this agent in your dashboard. No spaces."
-              number={1}
-              state={stepOneState}
-              summary={
-                createdAgent === null
-                  ? null
-                  : `${createdAgent.displayName} created · ${createdAgent.id}`
-              }
-              title="Name your agent"
-            >
-              {createdAgent === null ? (
-                <div className="space-y-4">
-                  <label className="block" htmlFor="agent-name">
-                    <span className="text-sm font-medium text-foreground">Agent name</span>
-                    <input
-                      id="agent-name"
-                      value={displayName}
-                      onChange={(event) => setDisplayName(event.currentTarget.value)}
-                      onBlur={() => setNameTouched(true)}
-                      placeholder="yield-hunter-v2"
-                      aria-invalid={nameTouched && nameError !== null}
-                      aria-describedby="agent-name-help"
-                      className={cn(
-                        "mt-2 h-11 w-full border bg-background px-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                        nameTouched && nameError !== null ? "border-signal" : "border-input",
-                      )}
-                      autoComplete="off"
-                      spellCheck={false}
-                    />
-                  </label>
-                  {nameTouched && nameError !== null ? (
-                    <p id="agent-name-help" className="text-sm text-signal">
-                      {nameError}
-                    </p>
-                  ) : (
-                    <p id="agent-name-help" className="text-sm text-muted-foreground">
-                      Used to identify this agent in your dashboard. No spaces.
-                    </p>
-                  )}
-                  {createAgent.error === null ? null : (
-                    <p className="text-sm text-signal">
-                      {createAgent.error.message ?? "Could not create the agent."}
-                    </p>
-                  )}
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      setNameTouched(true)
-                      void submitStepOne()
-                    }}
-                    disabled={createAgent.isPending || nameError !== null}
-                  >
-                    {createAgent.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                    )}
-                    Create agent
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="border border-line bg-ink-3 p-4 text-sm text-paper">
-                    {hasVerifyCredentials
-                      ? "Your agent is already created. Continue below to install the SDK and connect the first trace."
-                      : "This agent is already created. Continue below to finish verification."}
-                  </div>
-                  <SummaryGrid
-                    rows={[
-                      ["Agent name", createdAgent.displayName],
-                      ["Agent ID", createdAgent.id],
-                    ]}
-                  />
-                  <Button
-                    type="button"
-                    onClick={() => setCurrentStep(hasVerifyCredentials ? 2 : 4)}
-                  >
-                    {hasVerifyCredentials ? "Continue to install" : "Continue to verification"}
-                  </Button>
-                </div>
-              )}
-            </WizardStep>
-
-            <WizardStep
-              description="Install the SDK after the agent exists so the real credentials are ready."
-              number={2}
-              state={stepTwoState}
-              summary={
-                createdAgent === null
-                  ? null
-                  : hasVerifyCredentials
-                    ? "SDK install command and Mortem credentials are ready."
-                    : "Credentials were shown once when this agent was created."
-              }
-              title="Install the SDK"
-              {...(currentStep > 2 && hasVerifyCredentials
-                ? { onEdit: () => setCurrentStep(2) }
-                : {})}
-            >
-              {createdAgent === null ? (
-                <LockedStepBody />
-              ) : (
-                <div className="space-y-5">
-                  <CopyBlock
-                    label="Install command"
-                    language="bash"
-                    value={"npm install @mortemlabs/sdk\n# or\npnpm add @mortemlabs/sdk"}
-                  />
-                  <CopyBlock
-                    label="Environment variables"
-                    language="dotenv"
-                    value={`MORTEM_API_KEY=${createdAgent.apiKey ?? "<shown-once>"}\nMORTEM_AGENT_ID=${createdAgent.id}\nMORTEM_VERIFY_TOKEN=${createdAgent.verifyToken ?? "<shown-once>"}\nMORTEM_INGEST_URL=${ingestUrl}`}
-                  />
-                  {hasVerifyCredentials ? (
-                    <label className="flex items-start gap-3 border border-signal/40 bg-ink-3 p-4 text-sm leading-6 text-paper">
-                      <input
-                        type="checkbox"
-                        checked={credentialsAcknowledged}
-                        onChange={(event) =>
-                          setCredentialsAcknowledged(event.currentTarget.checked)
-                        }
-                        className="mt-1 h-4 w-4 accent-signal"
-                      />
-                      <span>
-                        I have copied the API key and verify token. They are shown once and cannot be
-                        retrieved later.
-                      </span>
-                    </label>
-                  ) : (
-                    <div className="border border-signal/60 bg-transparent p-4 text-sm text-signal">
-                      The API key and verify token are only shown when the agent is first created.
-                      If you already added them, continue to the verification step below.
-                    </div>
-                  )}
-                  <Button
-                    type="button"
-                    disabled={hasVerifyCredentials && !credentialsAcknowledged}
-                    onClick={() => setCurrentStep(hasVerifyCredentials ? 3 : 4)}
-                  >
-                    {hasVerifyCredentials ? "I've stored these" : "Continue to verification"}
-                  </Button>
-                </div>
-              )}
-            </WizardStep>
-
-            <WizardStep
-              description="Add the wrapper once the SDK is installed."
-              number={3}
-              state={stepThreeState}
-              summary={
-                createdAgent === null
-                  ? null
-                  : hasVerifyCredentials
-                    ? "Code snippets and the AI assistant prompt are ready to paste."
-                    : "Your agent only needs to finish the verification check now."
-              }
-              title="Wrap your agent"
-              {...(currentStep > 3 && hasVerifyCredentials
-                ? { onEdit: () => setCurrentStep(3) }
-                : {})}
-            >
-              {createdAgent === null ? (
-                <LockedStepBody />
-              ) : integrationExample === null || assistantPrompt === null ? (
-                <div className="border border-signal/60 bg-transparent p-4 text-sm text-signal dark:text-signal">
-                  This agent is already past the install step. If the SDK is in place, continue to
-                  the verification check below.
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  <div className="space-y-3">
-                    <div>
-                      <h3 className="font-display text-lg leading-tight text-foreground">
-                        Add one line to your agent
-                      </h3>
-                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                        Pick the SDK you already use. Mortem wraps the client without changing the
-                        rest of your agent flow.
-                      </p>
-                    </div>
-                    <div role="tablist" aria-label="SDK integration" className="flex flex-wrap gap-2">
-                      {integrationTabs.map((tab) => (
-                        <button
-                          key={tab.value}
-                          type="button"
-                          role="tab"
-                          id={`integration-tab-${tab.value}`}
-                          aria-selected={activeIntegrationTab === tab.value}
-                          aria-controls="integration-tabpanel"
-                          onClick={() => setActiveIntegrationTab(tab.value)}
-                          className={cn(
-                            "border px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                            activeIntegrationTab === tab.value
-                              ? "border-primary bg-primary/10 text-primary"
-                              : "border-border bg-background text-muted-foreground hover:border-primary/30 hover:text-foreground",
-                          )}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
-                    <div
-                      role="tabpanel"
-                      id="integration-tabpanel"
-                      aria-labelledby={`integration-tab-${activeIntegrationTab}`}
-                    >
-                      <CodeBlock
-                        label={integrationExample.label}
-                        language="typescript"
-                        value={integrationExample.code}
-                      />
-                    </div>
-                    <div className="border border-signal/60 bg-transparent p-4 text-sm text-signal">
-                      The verify token proves you control this agent. You can remove it from your
-                      code after Mortem confirms the connection.
-                    </div>
-                  </div>
-
-                  <CopyBlock
-                    label="Wrap your Solana connection"
-                    value={
-                      "const connection = mortem.wrapConnection(\n  new Connection(process.env.RPC_URL!)\n)"
-                    }
-                    language="typescript"
-                  />
-
-                  <div className="border border-border bg-background">
-                    <button
-                      type="button"
-                      aria-expanded={isAssistantPromptOpen}
-                      onClick={() => setIsAssistantPromptOpen((current) => !current)}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          Using an AI coding assistant?
-                        </p>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          Copy a ready-to-paste prompt for Claude Code or Codex.
-                        </p>
-                      </div>
-                      <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
-                        Copy this prompt for Claude Code or Codex
-                        <ChevronDown
-                          className={cn(
-                            "h-4 w-4 transition",
-                            isAssistantPromptOpen && "rotate-180",
-                          )}
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </button>
-
-                    {isAssistantPromptOpen ? (
-                      <div className="border-t border-border px-4 py-4">
-                        <CopyBlock
-                          label="AI assistant prompt"
-                          value={assistantPrompt}
-                          copyLabel="Copy AI prompt"
-                          language="text"
-                        />
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <Button type="button" onClick={() => setCurrentStep(4)}>
-                    I&apos;ve added this
-                  </Button>
-                </div>
-              )}
-            </WizardStep>
-
-            <WizardStep
-              description="Run the agent once and Mortem will wait for both the first trace and the verify token proof."
-              number={4}
-              state={stepFourState}
-              title="Listening for your agent…"
-            >
-              {createdAgent === null || currentStep < 4 ? (
-                <LockedStepBody />
-              ) : (
-                <div className="space-y-5">
-                  <div className="flex items-start gap-3 border border-border bg-background p-4">
-                    {isVerified ? (
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 text-paper" aria-hidden="true" />
-                    ) : timedOut ? (
-                      <span className="mt-1 h-3 w-3 bg-fg-muted" aria-hidden="true" />
-                    ) : isWaitingForVerification ? (
-                      <span
-                        className="mt-1 h-3 w-3 animate-pulse bg-signal"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <span
-                        className="mt-1 h-3 w-3 animate-pulse bg-signal"
-                        aria-hidden="true"
-                      />
-                    )}
-
-                    <div>
-                      <p className="text-sm font-medium text-foreground">
-                        {isVerified
-                          ? "Agent verified and connected."
-                          : timedOut
-                            ? isConnected
-                              ? "Verification did not complete after 4 minutes."
-                              : "No connection detected after 4 minutes."
-                            : isWaitingForVerification
-                              ? "Agent reached Mortem - waiting for verify token..."
-                              : "Waiting for first trace"}
-                      </p>
-                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                        {isVerified
-                          ? "Mortem matched the verify token and the connection is now trusted."
-                          : timedOut
-                            ? "Use the checklist below, then retry the polling step when you are ready."
-                            : isWaitingForVerification
-                              ? "Make sure MORTEM_VERIFY_TOKEN is set in your env and run your agent again."
-                              : "Run your agent once so Mortem can receive a trace and verify the token."}
-                      </p>
-                    </div>
-                  </div>
-
-                  {connectionCheck.error === null || mode === "preview" ? null : (
-                    <div className="border border-signal/60 bg-transparent p-4 text-sm text-signal dark:text-signal">
-                      The dashboard could not check the connection just now. Try another refresh in
-                      a moment.
-                    </div>
-                  )}
-
-                  {isVerified ? (
-                    <div className="border border-line bg-ink-3 p-4">
-                      <p className="text-sm font-medium text-paper">
-                        Agent verified and connected.
-                      </p>
-                      {connectionState?.firstSeenAt === null ||
-                      connectionState?.firstSeenAt === undefined ? null : (
-                        <p className="mt-2 text-sm text-muted-foreground">
-                          First seen {formatDateTime(connectionState.firstSeenAt)}.
-                        </p>
-                      )}
-                      <p className="mt-2 text-sm text-muted-foreground">
-                        You can remove <code>MORTEM_VERIFY_TOKEN</code> from your code now.
-                      </p>
-                      <div className="mt-4 flex flex-wrap gap-3">
-                        {connectionState?.firstTraceId === null ||
-                        connectionState?.firstTraceId === undefined ? null : (
-                          <Button asChild>
-                            <Link href={`/app/traces/${connectionState.firstTraceId}`}>
-                              View first trace -&gt;
-                            </Link>
-                          </Button>
-                        )}
-                        <Button asChild variant="outline">
-                          <Link href={`/app/agents/${createdAgent.id}`}>Go to dashboard -&gt;</Link>
-                        </Button>
-                      </div>
-                    </div>
-                  ) : timedOut ? (
-                    <div className="border border-border bg-ink-3/20 p-4">
-                      <p className="text-sm font-medium text-foreground">
-                        Troubleshooting checklist
-                      </p>
-                      <div className="mt-3 space-y-2 text-sm text-muted-foreground">
-                        <p>
-                          □ Is <code>MORTEM_API_KEY</code> correct?
-                        </p>
-                        <p>
-                          □ Is <code>MORTEM_VERIFY_TOKEN</code> set in your env?
-                        </p>
-                        <p>
-                          □ Did your agent actually run and make at least one LLM call or tool call?
-                        </p>
-                        <p>
-                          □ Is your agent posting to the right endpoint?{" "}
-                          <code>{ingestBatchUrl}</code>
-                        </p>
-                      </div>
-                      <div className="mt-4 flex flex-wrap gap-3">
-                        <Button type="button" variant="secondary" onClick={refreshConnection}>
-                          <RefreshCcw className="h-4 w-4" aria-hidden="true" />
-                          Try again
-                        </Button>
-                        <Button asChild variant="outline">
-                          <Link href={`/app/agents/${createdAgent.id}`}>Skip for now</Link>
-                        </Button>
-                      </div>
-                    </div>
-                  ) : isWaitingForVerification ? (
-                    <div className="border border-signal/60 bg-transparent p-4">
-                      <p className="text-sm font-medium text-signal dark:text-signal">
-                        Agent reached Mortem - waiting for verify token...
-                      </p>
-                      {connectionState?.firstSeenAt === null ||
-                      connectionState?.firstSeenAt === undefined ? null : (
-                        <p className="mt-2 text-sm text-signal dark:text-signal">
-                          First trace received {formatDateTime(connectionState.firstSeenAt)}.
-                        </p>
-                      )}
-                      <p className="mt-2 text-sm text-signal dark:text-signal">
-                        Make sure <code>MORTEM_VERIFY_TOKEN</code> is set in your env and run your
-                        agent again.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Button type="button" variant="secondary" onClick={refreshConnection}>
-                        <RefreshCcw
-                          className={cn("h-4 w-4", connectionCheck.isFetching && "animate-spin")}
-                          aria-hidden="true"
-                        />
-                        Refresh
-                      </Button>
-                      <p className="text-sm text-muted-foreground">
-                        Mortem checks every 4 seconds for up to 4 minutes while this step stays
-                        open.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </WizardStep>
+        <aside className="space-y-4">
+          <div>
+            <p className="eyebrow">Intake</p>
+            <h1 className="mt-2 font-display text-3xl leading-tight tracking-tight">
+              {resumeAgentId === null ? "File a new agent" : "Finish agent setup"}
+            </h1>
           </div>
-        </section>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Create an API key, wire the SDK into your agent, and wait for the first trace plus the
+            verify token proof to confirm the connection.
+          </p>
+          {mode === "preview" ? (
+            <div className="border border-signal/60 bg-transparent p-4 text-sm text-signal dark:text-signal">
+              Preview mode is enabled because Privy is not configured. The wizard uses sample
+              credentials instead of creating a real agent.
+            </div>
+          ) : null}
+        </aside>
+
+        <div className="space-y-5">
+          <WizardStep
+            description="Used to identify this agent in your dashboard. No spaces."
+            number={1}
+            state={stepOneState}
+            summary={
+              createdAgent === null
+                ? null
+                : `${createdAgent.displayName} created · ${createdAgent.id}`
+            }
+            title="Name your agent"
+          >
+            {createdAgent === null ? (
+              <div className="space-y-4">
+                <label className="block" htmlFor="agent-name">
+                  <span className="text-sm font-medium text-foreground">Agent name</span>
+                  <input
+                    id="agent-name"
+                    value={displayName}
+                    onChange={(event) => setDisplayName(event.currentTarget.value)}
+                    onBlur={() => setNameTouched(true)}
+                    placeholder="yield-hunter-v2"
+                    aria-invalid={nameTouched && nameError !== null}
+                    aria-describedby="agent-name-help"
+                    className={cn(
+                      "mt-2 h-11 w-full border bg-background px-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                      nameTouched && nameError !== null ? "border-signal" : "border-input",
+                    )}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                </label>
+                {nameTouched && nameError !== null ? (
+                  <p id="agent-name-help" className="text-sm text-signal">
+                    {nameError}
+                  </p>
+                ) : (
+                  <p id="agent-name-help" className="text-sm text-muted-foreground">
+                    Used to identify this agent in your dashboard. No spaces.
+                  </p>
+                )}
+                {createAgent.error === null ? null : (
+                  <p className="text-sm text-signal">
+                    {createAgent.error.message ?? "Could not create the agent."}
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setNameTouched(true)
+                    void submitStepOne()
+                  }}
+                  disabled={createAgent.isPending || nameError !== null}
+                >
+                  {createAgent.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  Create agent
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="border border-line bg-ink-3 p-4 text-sm text-paper">
+                  {hasVerifyCredentials
+                    ? "Your agent is already created. Continue below to install the SDK and connect the first trace."
+                    : "This agent is already created. Continue below to finish verification."}
+                </div>
+                <SummaryGrid
+                  rows={[
+                    ["Agent name", createdAgent.displayName],
+                    ["Agent ID", createdAgent.id],
+                  ]}
+                />
+                <Button type="button" onClick={() => setCurrentStep(hasVerifyCredentials ? 2 : 4)}>
+                  {hasVerifyCredentials ? "Continue to install" : "Continue to verification"}
+                </Button>
+              </div>
+            )}
+          </WizardStep>
+
+          <WizardStep
+            description="Install the SDK after the agent exists so the real credentials are ready."
+            number={2}
+            state={stepTwoState}
+            summary={
+              createdAgent === null
+                ? null
+                : hasVerifyCredentials
+                  ? "SDK install command and Mortem credentials are ready."
+                  : "Credentials were shown once when this agent was created."
+            }
+            title="Install the SDK"
+            {...(currentStep > 2 && hasVerifyCredentials
+              ? { onEdit: () => setCurrentStep(2) }
+              : {})}
+          >
+            {createdAgent === null ? (
+              <LockedStepBody />
+            ) : (
+              <div className="space-y-5">
+                <CopyBlock
+                  label="Install command"
+                  language="bash"
+                  value={"npm install @mortemlabs/sdk\n# or\npnpm add @mortemlabs/sdk"}
+                />
+                <CopyBlock
+                  label="Environment variables"
+                  language="dotenv"
+                  value={`MORTEM_API_KEY=${createdAgent.apiKey ?? "<shown-once>"}\nMORTEM_AGENT_ID=${createdAgent.id}\nMORTEM_VERIFY_TOKEN=${createdAgent.verifyToken ?? "<shown-once>"}\nMORTEM_INGEST_URL=${ingestUrl}`}
+                />
+                {hasVerifyCredentials ? (
+                  <label className="flex items-start gap-3 border border-signal/40 bg-ink-3 p-4 text-sm leading-6 text-paper">
+                    <input
+                      type="checkbox"
+                      checked={credentialsAcknowledged}
+                      onChange={(event) => setCredentialsAcknowledged(event.currentTarget.checked)}
+                      className="mt-1 h-4 w-4 accent-signal"
+                    />
+                    <span>
+                      I have copied the API key and verify token. They are shown once and cannot be
+                      retrieved later.
+                    </span>
+                  </label>
+                ) : (
+                  <div className="border border-signal/60 bg-transparent p-4 text-sm text-signal">
+                    The API key and verify token are only shown when the agent is first created. If
+                    you already added them, continue to the verification step below.
+                  </div>
+                )}
+                <Button
+                  type="button"
+                  disabled={hasVerifyCredentials && !credentialsAcknowledged}
+                  onClick={() => setCurrentStep(hasVerifyCredentials ? 3 : 4)}
+                >
+                  {hasVerifyCredentials ? "I've stored these" : "Continue to verification"}
+                </Button>
+              </div>
+            )}
+          </WizardStep>
+
+          <WizardStep
+            description="Add the wrapper once the SDK is installed."
+            number={3}
+            state={stepThreeState}
+            summary={
+              createdAgent === null
+                ? null
+                : hasVerifyCredentials
+                  ? "Code snippets and the AI assistant prompt are ready to paste."
+                  : "Your agent only needs to finish the verification check now."
+            }
+            title="Wrap your agent"
+            {...(currentStep > 3 && hasVerifyCredentials
+              ? { onEdit: () => setCurrentStep(3) }
+              : {})}
+          >
+            {createdAgent === null ? (
+              <LockedStepBody />
+            ) : integrationExample === null || assistantPrompt === null ? (
+              <div className="border border-signal/60 bg-transparent p-4 text-sm text-signal dark:text-signal">
+                This agent is already past the install step. If the SDK is in place, continue to the
+                verification check below.
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <div className="space-y-3">
+                  <div>
+                    <h3 className="font-display text-lg leading-tight text-foreground">
+                      Add one line to your agent
+                    </h3>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                      Pick the SDK you already use. Mortem wraps the client without changing the
+                      rest of your agent flow.
+                    </p>
+                  </div>
+                  <div role="tablist" aria-label="SDK integration" className="flex flex-wrap gap-2">
+                    {integrationTabs.map((tab) => (
+                      <button
+                        key={tab.value}
+                        type="button"
+                        role="tab"
+                        id={`integration-tab-${tab.value}`}
+                        aria-selected={activeIntegrationTab === tab.value}
+                        aria-controls="integration-tabpanel"
+                        onClick={() => setActiveIntegrationTab(tab.value)}
+                        className={cn(
+                          "border px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          activeIntegrationTab === tab.value
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border bg-background text-muted-foreground hover:border-primary/30 hover:text-foreground",
+                        )}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div
+                    role="tabpanel"
+                    id="integration-tabpanel"
+                    aria-labelledby={`integration-tab-${activeIntegrationTab}`}
+                  >
+                    <CodeBlock
+                      label={integrationExample.label}
+                      language="typescript"
+                      value={integrationExample.code}
+                    />
+                  </div>
+                  <div className="border border-signal/60 bg-transparent p-4 text-sm text-signal">
+                    The verify token proves you control this agent. You can remove it from your code
+                    after Mortem confirms the connection.
+                  </div>
+                </div>
+
+                <CopyBlock
+                  label="Wrap your Solana connection"
+                  value={
+                    "const connection = mortem.wrapConnection(\n  new Connection(process.env.RPC_URL!)\n)"
+                  }
+                  language="typescript"
+                />
+
+                <div className="border border-border bg-background">
+                  <button
+                    type="button"
+                    aria-expanded={isAssistantPromptOpen}
+                    onClick={() => setIsAssistantPromptOpen((current) => !current)}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        Using an AI coding assistant?
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Copy a ready-to-paste prompt for Claude Code or Codex.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+                      Copy this prompt for Claude Code or Codex
+                      <ChevronDown
+                        className={cn("h-4 w-4 transition", isAssistantPromptOpen && "rotate-180")}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </button>
+
+                  {isAssistantPromptOpen ? (
+                    <div className="border-t border-border px-4 py-4">
+                      <CopyBlock
+                        label="AI assistant prompt"
+                        value={assistantPrompt}
+                        copyLabel="Copy AI prompt"
+                        language="text"
+                      />
+                    </div>
+                  ) : null}
+                </div>
+
+                <Button type="button" onClick={() => setCurrentStep(4)}>
+                  I&apos;ve added this
+                </Button>
+              </div>
+            )}
+          </WizardStep>
+
+          <WizardStep
+            description="Run the agent once and Mortem will wait for both the first trace and the verify token proof."
+            number={4}
+            state={stepFourState}
+            title="Listening for your agent…"
+          >
+            {createdAgent === null || currentStep < 4 ? (
+              <LockedStepBody />
+            ) : (
+              <div className="space-y-5">
+                <div className="flex items-start gap-3 border border-border bg-background p-4">
+                  {isVerified ? (
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 text-paper" aria-hidden="true" />
+                  ) : timedOut ? (
+                    <span className="mt-1 h-3 w-3 bg-fg-muted" aria-hidden="true" />
+                  ) : isWaitingForVerification ? (
+                    <span className="mt-1 h-3 w-3 animate-pulse bg-signal" aria-hidden="true" />
+                  ) : (
+                    <span className="mt-1 h-3 w-3 animate-pulse bg-signal" aria-hidden="true" />
+                  )}
+
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {isVerified
+                        ? "Agent verified and connected."
+                        : timedOut
+                          ? isConnected
+                            ? "Verification did not complete after 4 minutes."
+                            : "No connection detected after 4 minutes."
+                          : isWaitingForVerification
+                            ? "Agent reached Mortem - waiting for verify token..."
+                            : "Waiting for first trace"}
+                    </p>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                      {isVerified
+                        ? "Mortem matched the verify token and the connection is now trusted."
+                        : timedOut
+                          ? "Use the checklist below, then retry the polling step when you are ready."
+                          : isWaitingForVerification
+                            ? "Make sure MORTEM_VERIFY_TOKEN is set in your env and run your agent again."
+                            : "Run your agent once so Mortem can receive a trace and verify the token."}
+                    </p>
+                  </div>
+                </div>
+
+                {connectionCheck.error === null || mode === "preview" ? null : (
+                  <div className="border border-signal/60 bg-transparent p-4 text-sm text-signal dark:text-signal">
+                    The dashboard could not check the connection just now. Try another refresh in a
+                    moment.
+                  </div>
+                )}
+
+                {isVerified ? (
+                  <div className="border border-line bg-ink-3 p-4">
+                    <p className="text-sm font-medium text-paper">Agent verified and connected.</p>
+                    {connectionState?.firstSeenAt === null ||
+                    connectionState?.firstSeenAt === undefined ? null : (
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        First seen {formatDateTime(connectionState.firstSeenAt)}.
+                      </p>
+                    )}
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      You can remove <code>MORTEM_VERIFY_TOKEN</code> from your code now.
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      {connectionState?.firstTraceId === null ||
+                      connectionState?.firstTraceId === undefined ? null : (
+                        <Button asChild>
+                          <Link href={`/app/traces/${connectionState.firstTraceId}`}>
+                            View first trace -&gt;
+                          </Link>
+                        </Button>
+                      )}
+                      <Button asChild variant="outline">
+                        <Link href={`/app/agents/${createdAgent.id}`}>Go to dashboard -&gt;</Link>
+                      </Button>
+                    </div>
+                  </div>
+                ) : timedOut ? (
+                  <div className="border border-border bg-ink-3/20 p-4">
+                    <p className="text-sm font-medium text-foreground">Troubleshooting checklist</p>
+                    <div className="mt-3 space-y-2 text-sm text-muted-foreground">
+                      <p>
+                        □ Is <code>MORTEM_API_KEY</code> correct?
+                      </p>
+                      <p>
+                        □ Is <code>MORTEM_VERIFY_TOKEN</code> set in your env?
+                      </p>
+                      <p>
+                        □ Did your agent actually run and make at least one LLM call or tool call?
+                      </p>
+                      <p>
+                        □ Is your agent posting to the right endpoint? <code>{ingestBatchUrl}</code>
+                      </p>
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      <Button type="button" variant="secondary" onClick={refreshConnection}>
+                        <RefreshCcw className="h-4 w-4" aria-hidden="true" />
+                        Try again
+                      </Button>
+                      <Button asChild variant="outline">
+                        <Link href={`/app/agents/${createdAgent.id}`}>Skip for now</Link>
+                      </Button>
+                    </div>
+                  </div>
+                ) : isWaitingForVerification ? (
+                  <div className="border border-signal/60 bg-transparent p-4">
+                    <p className="text-sm font-medium text-signal dark:text-signal">
+                      Agent reached Mortem - waiting for verify token...
+                    </p>
+                    {connectionState?.firstSeenAt === null ||
+                    connectionState?.firstSeenAt === undefined ? null : (
+                      <p className="mt-2 text-sm text-signal dark:text-signal">
+                        First trace received {formatDateTime(connectionState.firstSeenAt)}.
+                      </p>
+                    )}
+                    <p className="mt-2 text-sm text-signal dark:text-signal">
+                      Make sure <code>MORTEM_VERIFY_TOKEN</code> is set in your env and run your
+                      agent again.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button type="button" variant="secondary" onClick={refreshConnection}>
+                      <RefreshCcw
+                        className={cn("h-4 w-4", connectionCheck.isFetching && "animate-spin")}
+                        aria-hidden="true"
+                      />
+                      Refresh
+                    </Button>
+                    <p className="text-sm text-muted-foreground">
+                      Mortem checks every 4 seconds for up to 4 minutes while this step stays open.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </WizardStep>
+        </div>
+      </section>
     </div>
   )
 }

@@ -6,8 +6,8 @@
 import { Mark } from "@/components/mortem/mark"
 import { useDashboardAuth } from "@/components/providers"
 import { Button } from "@/components/ui/button"
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
 import { usePrivy } from "@privy-io/react-auth"
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
 import { ChevronRight, LogOut, Plus } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -87,10 +87,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
         </header>
 
         {crumbs.length > 1 ? (
-          <nav
-            aria-label="Breadcrumb"
-            className="border-b border-line bg-ink-2/40"
-          >
+          <nav aria-label="Breadcrumb" className="border-b border-line bg-ink-2/40">
             <ol className="mx-auto flex max-w-7xl flex-wrap items-center gap-1 px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-fg-muted md:px-6 lg:px-8">
               {crumbs.map((crumb) => (
                 <li key={crumb.href} className="flex items-center gap-1">

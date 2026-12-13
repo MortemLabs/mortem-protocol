@@ -3,7 +3,6 @@
 "use client"
 
 import { useRegisterCrumb } from "@/components/app-shell"
-import { trpc, useDashboardAuth } from "@/components/providers"
 import { CopyButton } from "@/components/mortem/copy-button"
 import {
   buildDepthMap,
@@ -28,6 +27,7 @@ import {
   truncateHash,
   verdictVariant,
 } from "@/components/mortem/trace-format"
+import { trpc, useDashboardAuth } from "@/components/providers"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { usePrivy } from "@privy-io/react-auth"
@@ -354,32 +354,32 @@ function TraceDetailFrame({
 
   return (
     <div className="mx-auto max-w-[1800px] px-4 py-8 md:px-6 lg:px-8">
-        {preview ? (
-          <div className="mb-4 flex justify-end">
-            <Badge variant="outline">preview data</Badge>
-          </div>
-        ) : null}
-
-        <div className="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)_400px]">
-          <TraceMetadataPanel
-            onRerun={onRerun}
-            onShare={onShare}
-            onUnshare={onUnshare}
-            preview={preview}
-            rerunPending={rerunPending}
-            rerunQueued={rerunQueued}
-            shareUrl={shareUrl}
-            sharing={sharing}
-            trace={trace}
-          />
-          <TraceTimelinePanel
-            focusedIndex={focusedIndex}
-            focusedEventId={focusedEvent?.id ?? null}
-            onFocusEvent={setFocusedEventId}
-            trace={trace}
-          />
-          <TraceInspectorPanel event={focusedEvent} trace={trace} />
+      {preview ? (
+        <div className="mb-4 flex justify-end">
+          <Badge variant="outline">preview data</Badge>
         </div>
+      ) : null}
+
+      <div className="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)_400px]">
+        <TraceMetadataPanel
+          onRerun={onRerun}
+          onShare={onShare}
+          onUnshare={onUnshare}
+          preview={preview}
+          rerunPending={rerunPending}
+          rerunQueued={rerunQueued}
+          shareUrl={shareUrl}
+          sharing={sharing}
+          trace={trace}
+        />
+        <TraceTimelinePanel
+          focusedIndex={focusedIndex}
+          focusedEventId={focusedEvent?.id ?? null}
+          onFocusEvent={setFocusedEventId}
+          trace={trace}
+        />
+        <TraceInspectorPanel event={focusedEvent} trace={trace} />
+      </div>
     </div>
   )
 }
@@ -574,6 +574,7 @@ function TraceTimelinePanel({
               className="h-10 w-full border border-line bg-ink pl-9 pr-3 font-mono text-xs outline-none transition focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
+          {/* biome-ignore lint/a11y/useSemanticElements: fieldset brings default border/min-width styling */}
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter events by type">
             <button
               type="button"
@@ -599,7 +600,10 @@ function TraceTimelinePanel({
           </div>
         </div>
 
-        <label className="mt-4 block font-mono text-[0.625rem] uppercase tracking-[0.16em] text-fg-muted" htmlFor="scrub">
+        <label
+          className="mt-4 block font-mono text-[0.625rem] uppercase tracking-[0.16em] text-fg-muted"
+          htmlFor="scrub"
+        >
           Scrub events
         </label>
         <input
@@ -898,10 +902,7 @@ function TraceAnalysisPanel({
 
 function TraceDetailSkeleton() {
   return (
-    <div
-      className="mx-auto max-w-[1800px] px-4 py-8 md:px-6 lg:px-8"
-      aria-busy="true"
-    >
+    <div className="mx-auto max-w-[1800px] px-4 py-8 md:px-6 lg:px-8" aria-busy="true">
       <div>
         <div className="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)_400px]">
           {[0, 1, 2].map((panel) => (

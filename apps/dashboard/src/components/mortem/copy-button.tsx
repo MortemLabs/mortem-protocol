@@ -10,11 +10,7 @@ type CopyButtonProps = {
   value: string
 }
 
-export function CopyButton({
-  label,
-  size = "default",
-  value,
-}: Readonly<CopyButtonProps>) {
+export function CopyButton({ label, size = "default", value }: Readonly<CopyButtonProps>) {
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {

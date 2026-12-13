@@ -18,8 +18,8 @@ export default function ShareLoading() {
             <div className="h-3 w-48 animate-pulse bg-ink-3" />
           </div>
           <div className="grid gap-px bg-line md:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="space-y-2 bg-ink-2 p-4">
+            {["a", "b", "c", "d"].map((key) => (
+              <div key={key} className="space-y-2 bg-ink-2 p-4">
                 <div className="h-3 w-16 animate-pulse bg-ink-3" />
                 <div className="h-5 w-12 animate-pulse bg-ink-3" />
               </div>

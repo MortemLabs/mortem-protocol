@@ -16,14 +16,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { usePrivy } from "@privy-io/react-auth"
 import type { inferRouterOutputs } from "@trpc/server"
-import {
-  AlertCircle,
-  ArrowRight,
-  Radio,
-  ReceiptText,
-  RefreshCcw,
-  Settings,
-} from "lucide-react"
+import { AlertCircle, ArrowRight, Radio, ReceiptText, RefreshCcw, Settings } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import type { ReactNode, RefObject } from "react"
@@ -186,95 +179,107 @@ function AgentDetailFrame({
   performanceState: PerformanceState
   traceHistory: TraceHistoryRow[]
 }>) {
-  const performance = useMemo(() => buildAgentPerformance(agent, traceHistory), [agent, traceHistory])
+  const performance = useMemo(
+    () => buildAgentPerformance(agent, traceHistory),
+    [agent, traceHistory],
+  )
   useRegisterCrumb(agent.id, agent.displayName)
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 lg:px-8">
       <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="space-y-6">
-            <div className="border border-line bg-ink-2 p-6 text-card-foreground">
-              <p className="eyebrow">Agent dossier</p>
-              <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="font-display text-4xl leading-tight tracking-tight">
-                      {agent.displayName}
-                    </h1>
-                    <Badge variant={agent.privateMode ? "secondary" : "outline"}>
-                      {agent.privateMode ? "private" : "shared"}
-                    </Badge>
-                    {!agent.verified ? <Badge variant="warning">Unverified</Badge> : null}
-                    {mode === "preview" ? <Badge variant="warning">preview</Badge> : null}
-                  </div>
-                  <p className="mt-3 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                    {agent.id}
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <CaseStatusBadge
-                      status={performance.status}
-                      pending={performanceState === "loading"}
-                    />
-                    <span className="case-meta text-fg-muted">
-                      Last activity ·{" "}
-                      {performanceState === "loading" ? "Measuring pulse" : performance.lastActivityLabel}
-                    </span>
-                    <span className="case-meta text-fg-muted">
-                      Retention · {agent.retentionDays} days
-                    </span>
-                  </div>
-                  {!agent.verified ? (
-                    <Link
-                      href={`/app/agents/new?agentId=${agent.id}`}
-                      className="mt-3 inline-flex font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-signal underline-offset-4 hover:underline"
-                    >
-                      Complete setup &rarr;
-                    </Link>
-                  ) : null}
+        <div className="space-y-6">
+          <div className="border border-line bg-ink-2 p-6 text-card-foreground">
+            <p className="eyebrow">Agent dossier</p>
+            <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="font-display text-4xl leading-tight tracking-tight">
+                    {agent.displayName}
+                  </h1>
+                  <Badge variant={agent.privateMode ? "secondary" : "outline"}>
+                    {agent.privateMode ? "private" : "shared"}
+                  </Badge>
+                  {!agent.verified ? <Badge variant="warning">Unverified</Badge> : null}
+                  {mode === "preview" ? <Badge variant="warning">preview</Badge> : null}
                 </div>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Button asChild variant="secondary">
-                    <Link href={`/app/agents/${agent.id}/traces`}>
-                      <ReceiptText className="h-4 w-4" aria-hidden="true" />
-                      Traces
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline">
-                    <Link href={`/app/agents/${agent.id}/settings`}>
-                      <Settings className="h-4 w-4" aria-hidden="true" />
-                      Settings
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-
-              <div className="mt-8 grid gap-px bg-line md:grid-cols-4">
-                <ToplineStat label="Status" value={toplineStatusValue(performanceState, performance.status)} />
-                <ToplineStat label="Network" value={agent.environment} />
-                <ToplineStat
-                  label="Runs filed"
-                  value={performanceState === "loading" ? "Measuring pulse" : formatCount(performance.runCount)}
-                />
-                <ToplineStat
-                  label="Last activity"
-                  value={
-                    performanceState === "loading"
+                <p className="mt-3 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
+                  {agent.id}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <CaseStatusBadge
+                    status={performance.status}
+                    pending={performanceState === "loading"}
+                  />
+                  <span className="case-meta text-fg-muted">
+                    Last activity ·{" "}
+                    {performanceState === "loading"
                       ? "Measuring pulse"
-                      : performance.lastActivityAt
-                        ? formatDate(performance.lastActivityAt)
-                        : "No pulse filed"
-                  }
-                />
+                      : performance.lastActivityLabel}
+                  </span>
+                  <span className="case-meta text-fg-muted">
+                    Retention · {agent.retentionDays} days
+                  </span>
+                </div>
+                {!agent.verified ? (
+                  <Link
+                    href={`/app/agents/new?agentId=${agent.id}`}
+                    className="mt-3 inline-flex font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-signal underline-offset-4 hover:underline"
+                  >
+                    Complete setup &rarr;
+                  </Link>
+                ) : null}
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button asChild variant="secondary">
+                  <Link href={`/app/agents/${agent.id}/traces`}>
+                    <ReceiptText className="h-4 w-4" aria-hidden="true" />
+                    Traces
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href={`/app/agents/${agent.id}/settings`}>
+                    <Settings className="h-4 w-4" aria-hidden="true" />
+                    Settings
+                  </Link>
+                </Button>
               </div>
             </div>
 
-            <PerformancePanel
-              agent={agent}
-              performance={performance}
-              performanceState={performanceState}
-              onRetryPerformance={onRetryPerformance}
-            />
+            <div className="mt-8 grid gap-px bg-line md:grid-cols-4">
+              <ToplineStat
+                label="Status"
+                value={toplineStatusValue(performanceState, performance.status)}
+              />
+              <ToplineStat label="Network" value={agent.environment} />
+              <ToplineStat
+                label="Runs filed"
+                value={
+                  performanceState === "loading"
+                    ? "Measuring pulse"
+                    : formatCount(performance.runCount)
+                }
+              />
+              <ToplineStat
+                label="Last activity"
+                value={
+                  performanceState === "loading"
+                    ? "Measuring pulse"
+                    : performance.lastActivityAt
+                      ? formatDate(performance.lastActivityAt)
+                      : "No pulse filed"
+                }
+              />
+            </div>
           </div>
+
+          <PerformancePanel
+            agent={agent}
+            performance={performance}
+            performanceState={performanceState}
+            onRetryPerformance={onRetryPerformance}
+          />
+        </div>
 
         {mode === "private" ? (
           <AuthenticatedLiveStreamPanel agentId={agent.id} />
@@ -303,17 +308,17 @@ function PerformancePanel({
   const timeframe = parseTimeframe(searchParams.get("range"))
   const chartPoints = performance.chartSeries[timeframe]
   const drawdownPoints = performance.drawdownSeries[timeframe]
-  const lineTone = performance.currentPnl !== null && performance.currentPnl < 0 ? "signal" : "paper"
+  const lineTone =
+    performance.currentPnl !== null && performance.currentPnl < 0 ? "signal" : "paper"
   const primaryTrace = performance.latestFailure ?? performance.latestTrace
-  const primaryAction =
-    !agent.verified
-      ? { href: `/app/agents/new?agentId=${agent.id}`, label: "Complete setup" }
-      : primaryTrace === null
-        ? { href: `/app/agents/${agent.id}/traces`, label: "Inspect trace archive" }
-        : {
-            href: `/app/traces/${primaryTrace.id}`,
-            label: performance.latestFailure === null ? "Inspect latest run" : "Open failure autopsy",
-          }
+  const primaryAction = !agent.verified
+    ? { href: `/app/agents/new?agentId=${agent.id}`, label: "Complete setup" }
+    : primaryTrace === null
+      ? { href: `/app/agents/${agent.id}/traces`, label: "Inspect trace archive" }
+      : {
+          href: `/app/traces/${primaryTrace.id}`,
+          label: performance.latestFailure === null ? "Inspect latest run" : "Open failure autopsy",
+        }
 
   const updateTimeframe = (next: Timeframe) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -374,7 +379,9 @@ function PerformancePanel({
                 <div className="flex flex-wrap gap-4 text-[0.6875rem] uppercase tracking-[0.16em] text-fg-muted">
                   <LegendSwatch label="Curve" tone={lineTone} />
                   <LegendSwatch label="Peak line" tone="signal" />
-                  <span className="font-mono">Drawdown is overlaid, not separate color-coded gain/loss.</span>
+                  <span className="font-mono">
+                    Drawdown is overlaid, not separate color-coded gain/loss.
+                  </span>
                 </div>
               </div>
 
@@ -382,7 +389,11 @@ function PerformancePanel({
                 <PerformanceEmptyState />
               ) : (
                 <div className="pt-4">
-                  <PnLChart annotations={performance.annotations} points={chartPoints} lineTone={lineTone} />
+                  <PnLChart
+                    annotations={performance.annotations}
+                    points={chartPoints}
+                    lineTone={lineTone}
+                  />
                 </div>
               )}
             </div>
@@ -537,7 +548,9 @@ function PerformanceError({ onRetry }: Readonly<{ onRetry?: (() => void) | undef
     <div className="p-4 md:p-6">
       <div className="border border-signal bg-ink-2 p-5">
         <AlertCircle className="h-5 w-5 text-signal" aria-hidden="true" />
-        <h3 className="mt-4 font-display text-2xl leading-tight">Cause of death: performance load failure</h3>
+        <h3 className="mt-4 font-display text-2xl leading-tight">
+          Cause of death: performance load failure
+        </h3>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
           The dossier loaded, but the recent filings needed for the curve did not. Retry the case
           history or inspect the live stream until the ledger returns.
@@ -555,7 +568,12 @@ function PerformanceError({ onRetry }: Readonly<{ onRetry?: (() => void) | undef
 
 function PerformanceEmptyState({ compact = false }: Readonly<{ compact?: boolean }>) {
   return (
-    <div className={cn("flex flex-col items-start justify-center gap-3", compact ? "min-h-[180px]" : "min-h-[240px]")}>
+    <div
+      className={cn(
+        "flex flex-col items-start justify-center gap-3",
+        compact ? "min-h-[180px]" : "min-h-[240px]",
+      )}
+    >
       <p className="eyebrow">No curve on file</p>
       <p className="max-w-lg text-sm leading-6 text-muted-foreground">
         This agent has not filed enough runs to reconstruct a performance path yet. The next trace
@@ -602,7 +620,9 @@ function TimeframeButton({
       aria-pressed={active}
       className={cn(
         "inline-flex min-h-10 items-center border px-3 font-mono text-[0.6875rem] uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0",
-        active ? "border-signal bg-ink text-paper" : "border-line text-muted-foreground hover:bg-ink",
+        active
+          ? "border-signal bg-ink text-paper"
+          : "border-line text-muted-foreground hover:bg-ink",
       )}
       onClick={onClick}
     >
@@ -668,9 +688,12 @@ function MetricCard({
 }
 
 function buildAgentPerformance(agent: AgentSummary, traces: TraceHistoryRow[]): AgentPerformance {
-  const orderedTraces = [...traces].sort((left, right) => left.startedAt.getTime() - right.startedAt.getTime())
+  const orderedTraces = [...traces].sort(
+    (left, right) => left.startedAt.getTime() - right.startedAt.getTime(),
+  )
   const latestTrace = orderedTraces.at(-1) ?? null
-  const latestFailure = [...orderedTraces].reverse().find((trace) => isFailureStatus(trace.status)) ?? null
+  const latestFailure =
+    [...orderedTraces].reverse().find((trace) => isFailureStatus(trace.status)) ?? null
   const fullSeries = buildPerformanceSeries(agent.id, orderedTraces)
   const drawdownSeries = buildDrawdownSeries(fullSeries)
   const finishedTraces = orderedTraces.filter((trace) => isTerminalStatus(trace.status))
@@ -807,7 +830,8 @@ function deriveCaseStatus(verified: boolean, traces: TraceHistoryRow[]): CaseSta
 
   const now = Date.now()
   const recentFinished = traces.filter(
-    (trace) => isTerminalStatus(trace.status) && trace.startedAt.getTime() >= now - 7 * 24 * 60 * 60 * 1000,
+    (trace) =>
+      isTerminalStatus(trace.status) && trace.startedAt.getTime() >= now - 7 * 24 * 60 * 60 * 1000,
   )
   const recentFailures = recentFinished.filter((trace) => isFailureStatus(trace.status)).length
   const consecutiveFailures = countConsecutiveFailures(traces)
@@ -1071,7 +1095,9 @@ function createPreviewTraceHistory(agentId: string): TraceHistoryRow[] {
       traceHash: null,
       toolsCalled: ["jupiter.quote"],
       totalCostUsd: 0 as unknown as TraceHistoryRow["totalCostUsd"],
-      totalLamports: BigInt(seed.solanaTxCount * 5000) as unknown as TraceHistoryRow["totalLamports"],
+      totalLamports: BigInt(
+        seed.solanaTxCount * 5000,
+      ) as unknown as TraceHistoryRow["totalLamports"],
       totalTokens: seed.totalTokens,
     }
   }) as TraceHistoryRow[]
@@ -1234,6 +1260,7 @@ function AuthenticatedLiveStreamPanel({ agentId }: Readonly<{ agentId: string }>
     }
   }, [follow, visibleRowCount])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focusedIndex re-runs the scroll when focus moves
   useEffect(() => {
     const focused = listContainerRef.current?.querySelector<HTMLElement>('[data-focused="true"]')
     focused?.scrollIntoView({ block: "nearest" })
@@ -1377,14 +1404,18 @@ function LiveStreamFrame({
           <Radio className="h-4 w-4 text-signal" aria-hidden="true" />
           <h2 className="font-display text-xl leading-none">Live stream</h2>
         </div>
-        <Badge variant={status === "pulse" ? "success" : status === "connecting" ? "secondary" : "warning"}>
+        <Badge
+          variant={
+            status === "pulse" ? "success" : status === "connecting" ? "secondary" : "warning"
+          }
+        >
           {status === "pulse" ? "Pulse" : status === "connecting" ? "Connecting" : "Flatline"}
         </Badge>
       </div>
-      <span className="sr-only" role="status" aria-live="polite">
+      <output className="sr-only" aria-live="polite">
         Live stream{" "}
         {status === "pulse" ? "connected" : status === "connecting" ? "connecting" : "disconnected"}
-      </span>
+      </output>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
         Follow new trace batches from ingest as they arrive.
       </p>
@@ -1594,10 +1625,7 @@ function statusVariant(
 
 function AgentDetailSkeleton() {
   return (
-    <div
-      className="mx-auto max-w-7xl px-4 py-8 md:px-6 lg:px-8"
-      aria-busy="true"
-    >
+    <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 lg:px-8" aria-busy="true">
       <div>
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-6">

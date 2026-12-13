@@ -57,7 +57,8 @@ export function PnLChart({
   const chartHeight = Math.max(1, height - padding.top - padding.bottom)
 
   const xAt = (index: number) =>
-    padding.left + (points.length === 1 ? chartWidth / 2 : (index / (points.length - 1)) * chartWidth)
+    padding.left +
+    (points.length === 1 ? chartWidth / 2 : (index / (points.length - 1)) * chartWidth)
   const yAt = (value: number) => padding.top + ((maxValue - value) / valueSpan) * chartHeight
 
   const polyline = points.map((point, index) => ({ x: xAt(index), y: yAt(point.value) }))
@@ -154,7 +155,9 @@ export function PnLChart({
         {compact
           ? null
           : annotations.flatMap((annotation) => {
-              const pointIndex = points.findIndex((point) => point.timestamp === annotation.timestamp)
+              const pointIndex = points.findIndex(
+                (point) => point.timestamp === annotation.timestamp,
+              )
               if (pointIndex === -1) {
                 return []
               }

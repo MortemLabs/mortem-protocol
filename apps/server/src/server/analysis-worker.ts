@@ -1,10 +1,10 @@
 // The analysis worker consumes trace IDs from Redis, asks the configured LLM for structured failure
 // analysis, writes TraceAnalysis, and publishes a ready signal for dashboards.
 import "./load-env"
-import prisma, { type Prisma, PrismaClient } from "@mortemlabs/db"
-import { CounterfactualSchema, FailureTypeSchema, LLMProviderSchema } from "@mortemlabs/shared"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import prisma, { type Prisma, PrismaClient } from "@mortemlabs/db"
+import { CounterfactualSchema, FailureTypeSchema, LLMProviderSchema } from "@mortemlabs/shared"
 import { ulid } from "ulid"
 import { z } from "zod"
 import { getLLMClient } from "../lib/llm"
@@ -51,17 +51,16 @@ const LLMAnalysisSchema = z.object({
   whatAgentSaw: z.string().default("Unknown."),
 })
 
-const systemPrompt =
-  [
-    "You analyze TypeScript AI agent traces for Solana workflows.",
-    "Return strict JSON with exactly these keys:",
-    "failureType, confidence, summary, whatAgentSaw, whatAgentMissed, counterfactuals, suggestedFix.",
-    "Allowed failureType values are: none, missing_information, bad_instruction, guardrail_gap, model_limit, market_condition, unknown.",
-    "Use failureType = none when the trace completed successfully with no meaningful issue.",
-    "counterfactuals must be an array of objects with question, answer, evidence, and verdict.",
-    "Allowed verdict values are: avoidable, unavoidable, unclear.",
-    "If there are no meaningful counterfactuals, return counterfactuals as [].",
-  ].join(" ")
+const systemPrompt = [
+  "You analyze TypeScript AI agent traces for Solana workflows.",
+  "Return strict JSON with exactly these keys:",
+  "failureType, confidence, summary, whatAgentSaw, whatAgentMissed, counterfactuals, suggestedFix.",
+  "Allowed failureType values are: none, missing_information, bad_instruction, guardrail_gap, model_limit, market_condition, unknown.",
+  "Use failureType = none when the trace completed successfully with no meaningful issue.",
+  "counterfactuals must be an array of objects with question, answer, evidence, and verdict.",
+  "Allowed verdict values are: avoidable, unavoidable, unclear.",
+  "If there are no meaningful counterfactuals, return counterfactuals as [].",
+].join(" ")
 const BACKFILL_BATCH_SIZE = 5
 const ANALYSIS_LOCK_SECONDS = 5 * 60
 const stringifyForLLM = (value: unknown): string =>
@@ -71,10 +70,7 @@ const stringifyForLLM = (value: unknown): string =>
 const isPrismaConnectionClosedError = (error: unknown): error is { code: string } =>
   typeof error === "object" && error !== null && "code" in error && error.code === "P1017"
 
-const withPrismaReconnect = async <T>(
-  label: string,
-  operation: () => Promise<T>,
-): Promise<T> => {
+const withPrismaReconnect = async <T>(label: string, operation: () => Promise<T>): Promise<T> => {
   try {
     return await operation()
   } catch (error) {
@@ -227,8 +223,7 @@ const analyzeTrace = async (traceId: string): Promise<void> => {
         failureType: "unknown",
         suggestedFix:
           "Wrap the LLM, tool, or Solana clients used by this agent, then run it again so Mortem can capture trace events.",
-        summary:
-          "The trace completed, but Mortem did not capture any child events for the run.",
+        summary: "The trace completed, but Mortem did not capture any child events for the run.",
         whatAgentMissed:
           "Mortem cannot inspect the agent's reasoning because no LLM calls, tool calls, or Solana calls were recorded.",
         whatAgentSaw:

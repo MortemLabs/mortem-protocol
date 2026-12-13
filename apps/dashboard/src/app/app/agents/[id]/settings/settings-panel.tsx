@@ -193,8 +193,8 @@ function AgentSettingsFrame({
         <div className="border border-line bg-ink-2 p-6 text-card-foreground">
           <h2 className="font-display text-xl leading-tight">API key</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Rotate the ingest key when it is exposed or when an SDK host leaves your control. The old
-            key stops working the moment a new one is issued.
+            Rotate the ingest key when it is exposed or when an SDK host leaves your control. The
+            old key stops working the moment a new one is issued.
           </p>
           <div className="mt-5 border border-line bg-ink p-4">
             <p className="eyebrow">Stored hash</p>
@@ -307,10 +307,7 @@ function AgentSettingsFrame({
 
 function AgentSettingsSkeleton() {
   return (
-    <div
-      className="mx-auto max-w-5xl px-4 py-8 md:px-6 lg:px-8"
-      aria-busy="true"
-    >
+    <div className="mx-auto max-w-5xl px-4 py-8 md:px-6 lg:px-8" aria-busy="true">
       <div>
         <section className="border border-line bg-ink-2 p-6">
           <div className="h-8 w-64 bg-ink-3" />
