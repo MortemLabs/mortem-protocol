@@ -38,6 +38,23 @@ TypeScript trading agent
   -> dashboard, live replay, analysis worker, shared autopsy
 ```
 
+## Roadmap
+
+Progress is tracked in [GitHub issues](https://github.com/MortemLabs/mortem-protocol/issues).
+
+**Observability**
+
+- [x] End-to-end tracing for Solana trading agents
+- [x] SDK capturing LLM, tool, and on-chain activity
+- [x] Real-time, simplified analysis in the dashboard for debugging failed trades
+
+**Agent infrastructure**
+
+- [ ] One-click agent deployment, starting with Hummingbot ([#4](https://github.com/MortemLabs/mortem-protocol/issues/4))
+- [ ] Transaction monitoring ([#1](https://github.com/MortemLabs/mortem-protocol/issues/1))
+- [ ] Risk controls ([#2](https://github.com/MortemLabs/mortem-protocol/issues/2))
+- [ ] Policy enforcement ([#3](https://github.com/MortemLabs/mortem-protocol/issues/3))
+
 ## Repository Structure
 
 ```text
